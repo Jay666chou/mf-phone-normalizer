@@ -95,19 +95,18 @@ function solve(inp) {
     for (; k < n; k++) {
       const c = inp[k];
       if (c === 10) break;
-      if (bad) continue;
-      if (c === 13) continue;
-      if (c >= 48 && c <= 57) { D[nd++] = c; continue; }
-      if (c === 43) { if (hp || nd) bad = 1; else hp = 1; continue; }
-      if (c === 32 || c === 9 || c === 45 || c === 46 || c === 47 || c === 40 || c === 41) continue;
-      if (c === 35 || (c >= 65 && c <= 90) || (c >= 97 && c <= 122)) {
+      if ((c - 48) >>> 0 < 10) { D[nd++] = c; continue; }
+      if (c === 32 || c === 9 || (c >= 45 && c <= 47) || c === 40 || c === 41 || c === 13) continue;
+      if (c === 43) { if (hp === 0 && nd === 0) hp = 1; else { bad = 1; break; } continue; }
+      if (c === 35 || (((c | 32) - 97) >>> 0) < 26) {
         const l = inp.indexOf(10, k);
         const ee = l < 0 ? n : (l > k && inp[l - 1] === 13 ? l - 1 : l);
         if (tailOk(inp, k, ee)) { k = l < 0 ? n : l; break; }
-        bad = 1; continue;
+        bad = 1; break;
       }
-      bad = 1;
+      bad = 1; break;
     }
+    if (bad) while (k < n && inp[k] !== 10) k++;
     let e = k;
     if (bad || nd === 0) { INV.copy(out, pos); pos += 8; i = e + 1; continue; }
 
